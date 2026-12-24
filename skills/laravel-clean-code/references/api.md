@@ -15,7 +15,7 @@ If the project already has another envelope that clients read, keep it and chang
 
 ## Install
 
-1. Copy `stubs/core` into the project root, skipping files that exist: `app`, `lang`, `tests`, `pint.json`.
+1. Copy `stubs/core` into the project root, skipping files that exist: `app`, `lang`, `public`, `tests`, `pint.json`. Leave out the parts the project does not need; each trait and `live-form.js` works alone.
 2. Register the macros in `bootstrap/providers.php`:
 
 ```php

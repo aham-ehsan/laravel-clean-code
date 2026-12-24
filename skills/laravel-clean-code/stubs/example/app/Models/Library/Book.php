@@ -7,6 +7,7 @@ use App\Http\Resources\Library\BookResource;
 use App\Models\Concerns\BelongsToOrganization;
 use App\Models\Concerns\GuardsChanges;
 use App\Models\Library\Concerns\Lending;
+use App\Models\User;
 use Database\Factories\Library\BookFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -15,6 +16,7 @@ use Illuminate\Database\Eloquent\Attributes\UseResource;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable(['title', 'code'])]
@@ -30,6 +32,11 @@ class Book extends Model
         'status' => BookStatus::Available->value,
     ];
 
+    protected static function booted(): void
+    {
+        static::deleting(fn (self $book) => $book->files->each->delete());
+    }
+
     protected function casts(): array
     {
         return [
@@ -40,6 +47,16 @@ class Book extends Model
     public function loans(): HasMany
     {
         return $this->hasMany(Loan::class);
+    }
+
+    public function files(): HasMany
+    {
+        return $this->hasMany(BookFile::class);
+    }
+
+    public function owner(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
     }
 
     #[Scope]

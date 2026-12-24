@@ -1,6 +1,6 @@
 ---
 name: laravel-clean-code
-description: Clean up or write Laravel 13 code in one consistent style - slim controllers, rules in the model, FormRequest, ApiResource envelope, one place for API exceptions, uniform spacing. Use when asked to clean, refactor, tidy, shorten or unify Laravel controllers, models, requests, routes or API responses, to convert legacy PHP screens to Laravel, or to review Laravel code for style.
+description: Clean up or write Laravel 13 code in one consistent style - slim controllers, rules in the model, FormRequest, ApiResource envelope, one place for API exceptions, uniform spacing. Covers forms, uploads, reports, notifications and security checks too. Use when asked to clean, refactor, tidy, shorten or unify Laravel controllers, models, requests, routes, views or API responses, to convert legacy PHP screens to Laravel, or to review Laravel code for style.
 ---
 
 # Laravel clean code
@@ -28,6 +28,10 @@ The goal: a developer who knows Laravel opens any file and understands it withou
 | Permission | `abort_unless(..., 403, message)` as the first line |
 | API success | `$model->toResource()`, a list with `toResourceCollection(X::class)`, no record `response()->api()` |
 | API failure | `response()->apiError()` or an exception. `ApiExceptionRenderer` builds the JSON |
+| Page | Prints only. Values are ready before it, text a person typed goes through `{{ }}` |
+| Uploaded file | Private disk, generated name, served by a controller after the permission check |
+| Report | Filters in the request, query in a scope, totals in a collection. The export uses the same three |
+| Notification | Sent by the model after the commit. Its failure does not undo the work |
 | Text | `__('file.key')`, in every language of the project |
 | Helpers | `str()`, `now()`, `today()`, `to_route()`, `collect()`, `bcrypt()` before facades and raw PHP |
 | Layers | No service, repository or base class that only forwards a call |
@@ -56,6 +60,10 @@ Open only what the task needs.
 | [references/controllers.md](references/controllers.md) | controllers, routes, form requests |
 | [references/models.md](references/models.md) | scopes, actions, traits, organization scope, enums |
 | [references/api.md](references/api.md) | ApiResource, response macros, API exceptions, error codes |
+| [references/pages.md](references/pages.md) | Blade, tabs, forms checked without a reload, delete pages, styles |
+| [references/files-reports-notifications.md](references/files-reports-notifications.md) | uploads, reports, CSV export, amounts split in parts, notifications |
+| [references/legacy.md](references/legacy.md) | moving old PHP screens to Laravel, splitting the work, upgrading packages |
+| [references/security.md](references/security.md) | what to check in every file you clean |
 | [references/formatting.md](references/formatting.md) | spacing, alignment, names, Pint |
 | [references/testing.md](references/testing.md) | what to test, with Pest examples |
 

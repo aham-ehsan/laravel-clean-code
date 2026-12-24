@@ -1,6 +1,6 @@
 # laravel-clean-code
 
-أسلوب واحد لتنظيف كود Laravel 13 وكتابته: كنترولر قصير، والمنطق في الموديل، ورد API موحّد، وأخطاء API من مكان واحد، ومسافات متناسقة.
+أسلوب واحد لتنظيف كود Laravel 13 وكتابته: كنترولر قصير، والمنطق في الموديل، ورد API موحّد، وأخطاء API من مكان واحد، ومسافات متناسقة. ومعه النماذج والمرفقات والتقارير والإشعارات، ونقل الشاشات القديمة إلى Laravel.
 
 يستخدمه **Claude Code** كـ skill، ويقرؤه **أي مطوّر** كدليل عادي.
 
@@ -13,8 +13,8 @@
 | [docs/guide-ar.md](docs/guide-ar.md) | الدليل بالعربي، مع قبل وبعد | المطوّر |
 | [SKILL.md](skills/laravel-clean-code/SKILL.md) | القواعد وخطوات العمل | Claude والمطوّر |
 | [references/](skills/laravel-clean-code/references) | تفاصيل كل جزء | Claude والمطوّر |
-| [stubs/core/](skills/laravel-clean-code/stubs/core) | ملفات جاهزة للنسخ، منها `ApiResource` و`ActionRefused` و`ApiExceptionRenderer` و`pint.json` | مشروعك |
-| [stubs/example/](skills/laravel-clean-code/stubs/example) | موديول كامل (مكتبة) بصفحاته والـAPI واختباراته | للقراءة |
+| [stubs/core/](skills/laravel-clean-code/stubs/core) | ملفات جاهزة للنسخ، منها `ApiResource` و`ApiExceptionRenderer` و`StoredFile` و`ExportsCsv` و`live-form.js` و`pint.json` | مشروعك |
+| [stubs/example/](skills/laravel-clean-code/stubs/example) | موديول كامل (مكتبة): صفحات وAPI ومرفقات وتقرير وإشعار، باختباراتها | للقراءة |
 
 ## التركيب مع Claude Code
 
@@ -46,6 +46,7 @@ Copy-Item -Recurse -Force laravel-clean-code\skills\laravel-clean-code "$HOME\.c
 - «نظّف كنترولر الطلبات، ولا تغيّر الـJSON»
 - «حوّل ردود الـAPI في هذا الموديول إلى ApiResource»
 - «راجع هذا الموديل على قواعد laravel-clean-code»
+- «انقل هذه الشاشة القديمة إلى Laravel، العرض أول»
 
 ## الاستخدام بدون Claude
 

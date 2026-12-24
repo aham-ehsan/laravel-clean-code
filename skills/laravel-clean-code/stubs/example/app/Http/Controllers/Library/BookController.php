@@ -32,7 +32,7 @@ class BookController extends Controller
 
     public function edit(Book $book): View
     {
-        return view('library.books.form', ['book' => $book]);
+        return view('library.books.form', ['book' => $book->load('files')]);
     }
 
     public function update(BookRequest $request, Book $book): RedirectResponse

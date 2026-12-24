@@ -3,6 +3,7 @@
 namespace App\Models\Library\Concerns;
 
 use App\Enums\BookStatus;
+use App\Notifications\Library\BookLent;
 use Illuminate\Support\Facades\DB;
 
 trait Lending
@@ -20,6 +21,8 @@ trait Lending
 
             $this->loans()->create(['borrower' => $borrower]);
             $this->moveTo(BookStatus::Borrowed);
+
+            DB::afterCommit(fn () => $this->notifyOwner(new BookLent($this, $borrower)));
         });
     }
 
@@ -32,6 +35,13 @@ trait Lending
             $this->loans()->whereNull('returned_at')->update(['returned_at' => now()]);
             $this->moveTo(BookStatus::Available);
         });
+    }
+
+    private function notifyOwner(BookLent $notification): void
+    {
+        if (!$this->isMine()) {
+            rescue(fn () => $this->owner?->notify($notification));
+        }
     }
 
     private function lockRow(): void

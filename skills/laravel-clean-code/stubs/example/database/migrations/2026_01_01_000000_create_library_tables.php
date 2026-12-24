@@ -28,10 +28,20 @@ return new class() extends Migration
             $table->timestamp('returned_at')->nullable();
             $table->timestamps();
         });
+
+        Schema::create('book_files', function (Blueprint $table): void {
+            $table->id();
+            $table->foreignId('book_id')->constrained()->cascadeOnDelete();
+            $table->string('path');
+            $table->string('name');
+            $table->unsignedBigInteger('size');
+            $table->timestamps();
+        });
     }
 
     public function down(): void
     {
+        Schema::dropIfExists('book_files');
         Schema::dropIfExists('loans');
         Schema::dropIfExists('books');
         Schema::table('users', function (Blueprint $table): void {

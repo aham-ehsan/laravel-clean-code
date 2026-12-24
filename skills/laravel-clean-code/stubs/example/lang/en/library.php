@@ -9,7 +9,26 @@ return [
     'deleted'  => 'The book was deleted.',
     'lent'     => 'The book was lent.',
     'returned' => 'The book was returned.',
-    'fields'   => [
+    'failed'   => 'The form could not be checked. Try again.',
+    'files'    => [
+        'title'   => 'Files',
+        'add'     => 'Add a file',
+        'delete'  => 'Delete',
+        'added'   => 'The file was added.',
+        'deleted' => 'The file was deleted.',
+    ],
+    'notifications' => [
+        'lent' => '“:title” was lent to :borrower.',
+    ],
+    'report' => [
+        'title'     => 'Loans',
+        'open_only' => 'Not returned only',
+        'show'      => 'Show',
+        'export'    => 'Export',
+        'summary'   => ':total loans, :open not returned',
+        'columns'   => ['Book', 'Borrower', 'Lent on', 'Returned on'],
+    ],
+    'fields' => [
         'title' => 'Title',
         'code'  => 'Code',
     ],
