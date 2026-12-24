@@ -22,6 +22,7 @@ Look for these in every file you clean. A finding is its own change: tell the us
 
 - **Lists and exports** need the same filter as the page for one record. A manager's report must hold only that manager's people.
 - **Validation is not permission.** `exists:books,id` accepts another organization's id. Add the condition.
+- **No model goes out as it is.** Use a resource, and list every secret column in `#[Hidden]`.
 - **A hidden button is not protection.** The route must refuse.
 - **Text in more than one place:** page, title attribute, script, mail, PDF and spreadsheet. Each has its own escaping.
 - **Escaped twice.** If a column stores escaped text, `{{ }}` shows `&amp;`. Find out how it is stored before changing how it is printed.

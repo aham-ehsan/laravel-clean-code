@@ -40,6 +40,50 @@ The controller reads as a sentence: `Book::listing()->search($term)->paginate(15
 
 Name a scope after its meaning (`receivedBy`, `overdue`), not its columns. Several counts over loaded rows belong in a custom collection with `#[CollectedBy(X::class)]`.
 
+## Parent from the child
+
+`Book::with('loans')` loads the loans, but `$loan->book` inside the loop still runs one query for each loan. `chaperone()` gives every child the parent that is already loaded:
+
+```php
+public function loans(): HasMany
+{
+    return $this->hasMany(Loan::class)->chaperone();
+}
+```
+
+- Use it when the code reads the parent from the child: a `link()` or `isLocked()` on the child that asks its parent. If nothing reads `$loan->book`, leave it out.
+- Works on `hasMany`, `hasOne`, `morphMany` and `morphOne`, with `with()`, `$book->loans`, `$book->loans()->get()` and `$book->loans()->create()`.
+- It works only when the children are reached through the parent. `Loan::listing()` still needs `with('book')`.
+- `toArray()` then repeats the parent inside every child. In JSON use a resource, which lists its own keys.
+- To switch it off: `$book->loans()->withoutChaperone()`.
+- For one query only, without changing the relation:
+
+```php
+$books = Book::with([
+    'loans' => fn ($loans) => $loans->chaperone(),
+])->get();
+```
+
+- Laravel guesses the name of the relation back to the parent from the key and the class, then tries `owner`. When the name differs, give it: `->chaperone('item')`. When it finds nothing it throws `RelationNotFoundException`.
+
+## A parent that may be missing
+
+`withDefault()` gives an empty model instead of `null`, so the page prints `{{ $book->owner->name }}` with no check:
+
+```php
+public function owner(): BelongsTo
+{
+    return $this->belongsTo(User::class, 'created_by')->withDefault(['name' => __('library.no_owner')]);
+}
+```
+
+Without values, `->withDefault()` prints nothing. For one place, `$book->owner?->name` is enough.
+
+- For showing a missing parent only. The default is an object, so `if ($book->owner)` is always true; ask `$book->owner->exists` or look at the key column.
+- It has no id. Do not build a link from it, and it is not saved.
+- It works on `belongsTo`, `hasOne` and `morphOne`, and does not replace eager loading.
+- Leave it out when a missing parent is an error; the empty page would hide it.
+
 ## Organization and user
 
 `BelongsToOrganization` in the stubs filters every query by the signed-in user's organization and fills `organization_id` and `created_by` on create. Effects:

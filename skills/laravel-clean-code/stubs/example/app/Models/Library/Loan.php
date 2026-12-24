@@ -2,6 +2,7 @@
 
 namespace App\Models\Library;
 
+use App\Casts\SquishedText;
 use Illuminate\Database\Eloquent\Attributes\CollectedBy;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -16,6 +17,7 @@ class Loan extends Model
     protected function casts(): array
     {
         return [
+            'borrower'    => SquishedText::class,
             'returned_at' => 'datetime',
         ];
     }

@@ -15,6 +15,8 @@
 | قائمة قيم ثابتة (حالة، نوع) | enum في `app/Enums` |
 | شكل الـJSON | `ApiResource` |
 | تحويل الخطأ إلى JSON | `ApiExceptionRenderer` |
+| تحويل يتكرر على أكثر من عمود | cast في `app/Casts` يطبّق `CastsAttributes` |
+| رد فعل على حدث من Laravel (مثل تسجيل الدخول) | listener في `app/Listeners` |
 | الجمل | ملفات `lang` |
 
 الكنترولر يستقبل، وينادي الموديل، ويرد. ما فيه استعلام ولا حساب ولا `try/catch` ولا `new Model()`.
@@ -74,6 +76,35 @@ public function destroy(Book $book): RedirectResponse
 
 أي إجراء خارج السبعة المعروفة (`index` و`create` و`store` و`show` و`edit` و`update` و`destroy`) له كنترولر باسمه. مثلاً `TaskLockController` فيه `store` للقفل و`destroy` لفك القفل.
 
+### الـmiddleware والصلاحيات
+
+ينكتبون في ملف المسارات أو فوق الكنترولر. اختر مكان واحد لكل موديول، عشان يبان وش يحمي الصفحة.
+
+```php
+use Illuminate\Routing\Attributes\Controllers\Authorize;
+use Illuminate\Routing\Attributes\Controllers\Middleware;
+
+#[Middleware('auth')]
+#[Middleware('log', only: ['index'])]
+class CommentController extends Controller
+{
+    #[Authorize('delete', 'comment')]
+    public function destroy(Comment $comment): RedirectResponse
+}
+```
+
+| الشكل | متى |
+|---|---|
+| `Route::middleware('auth')->group(...)` | الموديول كله يحتاجه |
+| `#[Middleware]` فوق الكلاس أو الدالة | الكنترولر يحتاجه دايماً |
+| `#[WithoutMiddleware]` | دالة وحدة مستثناة |
+| `#[Authorize]` | صلاحية من policy أو gate |
+| `static function middleware()` | القائمة تنبني بالكود، ولازم `implements HasMiddleware` |
+
+وعدة موارد API في سطر واحد: `Route::apiResources(['photos' => PhotoController::class, 'posts' => PostController::class]);`
+
+التفاصيل: [controllers.md](../skills/laravel-clean-code/references/controllers.md)، والهيدرات والـstream في [responses.md](../skills/laravel-clean-code/references/responses.md)
+
 ## 3. الموديل
 
 الاستعلام يُقرأ كجملة:
@@ -99,6 +130,57 @@ public function takeBack(): void
 
 والإضافة العادية تبقى عادية: `Book::create($request->validated())`، وما تحتاج دالة حولها.
 
+وإذا الابن يقرأ من أبوه داخل لوب (`$loan->book`)، أضف `chaperone()` على العلاقة. يوصل لكل ابن الأب المحمّل أصلاً، بدون استعلام لكل صف:
+
+```php
+public function loans(): HasMany
+{
+    return $this->hasMany(Loan::class)->chaperone();
+}
+```
+
+ولاستعلام واحد بس: `Book::with(['loans' => fn ($loans) => $loans->chaperone()])->get()`.
+
+وإذا الأب ممكن يكون غير موجود، `withDefault()` ترجّع موديل فاضي بدل `null`، فالصفحة تطبع `{{ $book->owner->name }}` بدون فحص:
+
+```php
+return $this->belongsTo(User::class, 'created_by')->withDefault();
+```
+
+انتبه: بعدها `if ($book->owner)` دايماً صحيح، فافحص بـ`$book->owner->exists`.
+
+### استعلامات أسرع
+
+| الصفحة تعرض | اكتب | بدل |
+|---|---|---|
+| اسم من جدول ثاني | `with('owner')` | `$book->owner->name` في لوب بدونها |
+| عدد الأبناء | `withCount('loans')` | `$book->loans->count()` |
+| مجموع أو آخر تاريخ | `withSum` و`withMax` | تحميل الأبناء وجمعهم |
+| آخر ابن | علاقة فيها `latestOfMany()` | تحميل الكل و`first()` |
+| الأب من داخل الابن | `chaperone()` | `with('loans.book')` |
+
+صفحة فيها 25 صف: عمود «اكتب» استعلام أو اثنين، وأغلب عمود «بدل» حوالي 26.
+
+التفاصيل: [queries.md](../skills/laravel-clean-code/references/queries.md)
+
+### tap وأخواتها
+
+`tap` تسوي شي بالقيمة وترجّع نفس القيمة. مثلاً `update()` ترجّع `true`، ومع `tap` يرجع لك الكتاب نفسه:
+
+```php
+return tap($book)->update($request->validated())->toResource();
+```
+
+| الحاجة | اكتب |
+|---|---|
+| تغيّر القيمة وترجّع الناتج | `with($value, $closure)` |
+| تغيّرها إذا كانت موجودة بس | `transform($value, $closure, $default)` |
+| تحسب مرة وحدة في الطلب | `once(fn () => ...)` |
+| فشلها ما يوقف الشغل | `rescue($closure, $default)` |
+| نفس الفلتر على أكثر من موديل | `->tap(new CreatedBetween($from, $to))` |
+
+التفاصيل: [helpers.md](../skills/laravel-clean-code/references/helpers.md)
+
 إذا صار الموديل يغطي أكثر من موضوع، قسّمه إلى traits في `Concerns/`، لكل موضوع واحد.
 
 ## 4. ApiResource
@@ -118,6 +200,26 @@ public function takeBack(): void
 - **اكتب اسم الـResource دايماً في القوائم.** القائمة الفاضية بدون اسم تطلع بلا `success`.
 - السجل اللي انضاف الآن يرد 201. إذا التطبيق ينتظر 200 استخدم `$book->fresh()->toResource()`.
 
+### response()->api()
+
+ميثودان يضيفهما `ApiResponseServiceProvider` على `response()`، وهما المكان الوحيد اللي ينكتب فيه الغلاف بيدك.
+
+| الكتابة | الرد |
+|---|---|
+| `response()->api()` | `{"success": true}` |
+| `response()->api(['count' => 3])` | `{"success": true, "data": {"count": 3}}` |
+| `response()->api($data, ['message' => $text], 202)` | `message` بجانب `data`، والحالة 202 |
+| `response()->apiError('step_changed', status: 409)` | `{"success": false, "error": "step_changed"}` |
+| `response()->apiError('busy', $text, 429, ['minutes' => 5])` | `minutes` بجانب `error` |
+
+### الموديل لما يتحول إلى JSON
+
+- لا ترجّع الموديل نفسه من الـAPI (`return $user;`)، لأنه يطلّع كل الأعمدة. استخدم `toResource()`.
+- أي عمود سري مثل كلمة المرور والـtoken ينحط في `#[Hidden([...])]` فوق الموديل، كحماية أخيرة.
+- التاريخ يطلع بتوقيت UTC، فيوم 10 ممكن يطلع يوم 9. اكتب `'due_on' => 'date:Y-m-d'` في `casts()`، أو `toDateString()` في الـResource.
+
+التفاصيل: [serialization.md](../skills/laravel-clean-code/references/serialization.md)
+
 ## 5. أخطاء الـAPI
 
 ```json
@@ -135,11 +237,75 @@ public function takeBack(): void
 | سجل غير موجود | route model binding | 404 `not_found` |
 | خطأ غير متوقع | أي مكان | 500 `internal_error` |
 
-`ActionRefused` يبني رده بنفسه، والباقي كله يبنيه `ApiExceptionRenderer`.
+مجلد `app/Exceptions` فيه ثلاثة:
+
+| الكلاس | معناه | ينكتب في اللوق |
+|---|---|---|
+| `ActionRefused` | القواعد ترفض الإجراء | لا |
+| `ActionFailed` | حاولنا وشيء تعطّل، والسبب محفوظ معه | نعم |
+| `ApiExceptionRenderer` | يحوّل أي خطأ ثاني إلى نفس شكل الرد | حسب Laravel |
+
+الأول والثاني كل واحد يبني رده بنفسه. مثال على الثاني، إذا تعطّل نظام خارجي:
+
+```php
+try {
+    $gateway->send($message);
+} catch (ConnectionException $e) {
+    throw new ActionFailed(__('messages.not_sent'), $e, 'delivery_failed', 502);
+}
+```
+
+وإذا كثرت رموز الرفض في موديول، سوّ له كلاس يورث `ActionRefused`، ولكل حالة دالة باسمها: `throw LoanRefused::notAvailable();`
 
 لا ترجّع `$e->getMessage()` لخطأ غير معروف، لأنه ممكن يكشف SQL أو مسارات السيرفر. التفاصيل تنكتب في اللوق، والمستخدم تطلع له جملة عامة.
 
 ونفس `ActionRefused` في صفحة ويب يرجّع المستخدم للنموذج ببياناته مع رسالة `warning`، بشرط إن قالب الموقع يعرضها.
+
+### Casts وListeners
+
+الـcast يحوّل القيمة وقت الحفظ أو القراءة، فما يتكرر التحويل في كل كنترولر:
+
+```php
+protected function casts(): array
+{
+    return [
+        'borrower'    => SquishedText::class,
+        'returned_at' => 'datetime',
+    ];
+}
+```
+
+والـlistener كلاس فيه `handle()` واحدة، ونوع الحدث هو اللي يربطه:
+
+```php
+class StartOrganizationSession
+{
+    public function handle(Login $event): void
+    {
+        session(['organization_id' => $event->user->organization_id]);
+    }
+}
+```
+
+- إجراء له نتيجة مباشرة وحدة: نادِ الدالة من الموديل، وما تحتاج حدث ولا listener.
+- طلب الـAPI اللي يجي بـtoken ما يطلق حدث `Login` وما له جلسة، فلا تعتمد فيه على شيء حطّه الـlistener.
+
+التفاصيل: [casts-and-listeners.md](../skills/laravel-clean-code/references/casts-and-listeners.md)
+
+### Container وProviders وCache
+
+- **Container:** اكتب نوع الكلاس في الدالة ويوصلك جاهز. الربط بـ`bind` أو `#[Bind]` نحتاجه للـinterface بس.
+- **Provider:** في `register()` الربط فقط، وفي `boot()` الباقي مثل `Route::pattern` والماكرو والـgates.
+- **Cache:** نخزّن مصفوفات وأرقام، ومعها مدة. ورقم المنشأة جزء من المفتاح.
+
+| الكتابة | الناتج |
+|---|---|
+| `cache('key')` | القيمة أو `null` |
+| `cache('key', 'default')` | القيمة أو الافتراضي، وما ينحفظ |
+| `cache(['key' => $value], 600)` | يحفظ 600 ثانية |
+| `cache()->remember('key', 600, fn () => ...)` | يقرأ، وإذا ما لقى يحسب ويحفظ |
+
+التفاصيل: [container-and-providers.md](../skills/laravel-clean-code/references/container-and-providers.md) و[cache.md](../skills/laravel-clean-code/references/cache.md)
 
 ## 6. المسافات والترتيب
 
@@ -205,6 +371,14 @@ Route::resource('books', BookController::class)
 | `Book::where(...)->delete()` ما يمر على فحص المنع | احذف السجل نفسه: `$book->delete()` |
 | حذف الأب في القاعدة يحذف صفوف المرفقات ويترك الملفات على القرص | احذف المرفقات من الموديل أول |
 | مرفق يفتح تحت أي سجل | أضف `->scoped()` على المسار |
+| `static function middleware()` بدون `implements HasMiddleware` | تنهمل بدون أي خطأ والصفحة تبقى مفتوحة، فأضف الـinterface |
+| `with('loans:id,borrower')` ترجّع قائمة فاضية بدون خطأ | أضف المفتاح: `loans:id,book_id,borrower` |
+| `select()` بعد `withCount()` تشيل العدد | اكتب `select()` أول |
+| `setHidden()` تستبدل القائمة، فتطلع الأعمدة السرية اللي في `#[Hidden]` | استخدم `makeHidden()` |
+| موديل محفوظ في الـcache يرجع مكسور | احفظ مصفوفة: `->toArray()` |
+| خطأ في نص الـstream يطلع بعد 200 | افحص الصلاحية والمدخلات قبل ما ترجّع الـstream |
+| الـlistener يشتغل مرتين | Laravel يسجّل `app/Listeners` لحاله، فلا تضيف `Event::listen()` لنفس الكلاس |
+| `Book::where(...)->update()` ما يمر على الـcast | عدّل السجل نفسه: `$book->update()` |
 | تقسيم مبلغ بالتقريب ما يساوي المجموع | حط الفرق في آخر دفعة |
 
 ## 11. قبل ما ترفع

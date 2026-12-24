@@ -11,9 +11,10 @@
 | المسار | المحتوى | لمن |
 |---|---|---|
 | [docs/guide-ar.md](docs/guide-ar.md) | الدليل بالعربي، مع قبل وبعد | المطوّر |
+| [UPGRADE-OLD-APP.md](UPGRADE-OLD-APP.md) | تعليمات مختصرة لمشروع Laravel قديم: كنترولرات الـAPI ومجلد app. أعط رابطه لـClaude | Claude |
 | [SKILL.md](skills/laravel-clean-code/SKILL.md) | القواعد وخطوات العمل | Claude والمطوّر |
 | [references/](skills/laravel-clean-code/references) | تفاصيل كل جزء | Claude والمطوّر |
-| [stubs/core/](skills/laravel-clean-code/stubs/core) | ملفات جاهزة للنسخ، منها `ApiResource` و`ApiExceptionRenderer` و`StoredFile` و`ExportsCsv` و`live-form.js` و`pint.json` | مشروعك |
+| [stubs/core/](skills/laravel-clean-code/stubs/core) | ملفات جاهزة للنسخ، منها `ApiResource` و`ApiExceptionRenderer` و`ActionFailed` و`SquishedText` (cast) و`StoredFile` و`ExportsCsv` و`live-form.js` و`pint.json` | مشروعك |
 | [stubs/example/](skills/laravel-clean-code/stubs/example) | موديول كامل (مكتبة): صفحات وAPI ومرفقات وتقرير وإشعار، باختباراتها | للقراءة |
 
 ## التركيب مع Claude Code

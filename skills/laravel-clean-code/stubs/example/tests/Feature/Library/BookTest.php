@@ -83,3 +83,11 @@ test('a book is lent and taken back', function (): void {
     expect($book->refresh()->status)->toBe(BookStatus::Available)
         ->and($book->loans()->whereNull('returned_at')->exists())->toBeFalse();
 });
+
+test('extra spaces in the borrower name are not stored', function (): void {
+    $book = Book::factory()->create();
+
+    $book->lendTo('  Sara   Ali ');
+
+    expect($book->loans()->sole()->borrower)->toBe('Sara Ali');
+});
