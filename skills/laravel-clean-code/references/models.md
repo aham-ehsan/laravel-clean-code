@@ -23,7 +23,7 @@
 class Book extends Model
 ```
 
-- `#[Table('old_name', key: 'old_id', timestamps: false)]` for a legacy table.
+- `#[Table('library_book', key: 'book_id', timestamps: false)]` when the table does not follow Laravel's names.
 - Leave `status`, owner and organization columns out of `Fillable`. A status changes through an action.
 
 ## Queries are scopes

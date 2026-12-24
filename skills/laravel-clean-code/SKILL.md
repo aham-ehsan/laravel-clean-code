@@ -1,6 +1,6 @@
 ---
 name: laravel-clean-code
-description: Clean up or write Laravel 13 code in one consistent style - slim controllers, rules in the model, FormRequest, ApiResource envelope, one place for API exceptions, uniform spacing. Covers forms, uploads, reports, notifications and security checks too. Use when asked to clean, refactor, tidy, shorten or unify Laravel controllers, models, requests, routes, views or API responses, to convert legacy PHP screens to Laravel, or to review Laravel code for style.
+description: Clean up or write Laravel 13 code in one consistent style - slim controllers, rules in the model, FormRequest, ApiResource envelope, one place for API exceptions, uniform spacing. Covers forms, uploads, reports, notifications and security checks too. Use when asked to clean, refactor, tidy, shorten or unify Laravel controllers, models, requests, routes, views or API responses, to build a new Laravel module in this style, or to review Laravel code for style.
 ---
 
 # Laravel clean code
@@ -62,7 +62,6 @@ Open only what the task needs.
 | [references/api.md](references/api.md) | ApiResource, response macros, API exceptions, error codes |
 | [references/pages.md](references/pages.md) | Blade, tabs, forms checked without a reload, delete pages, styles |
 | [references/files-reports-notifications.md](references/files-reports-notifications.md) | uploads, reports, CSV export, amounts split in parts, notifications |
-| [references/legacy.md](references/legacy.md) | moving old PHP screens to Laravel, splitting the work, upgrading packages |
 | [references/security.md](references/security.md) | what to check in every file you clean |
 | [references/formatting.md](references/formatting.md) | spacing, alignment, names, Pint |
 | [references/testing.md](references/testing.md) | what to test, with Pest examples |

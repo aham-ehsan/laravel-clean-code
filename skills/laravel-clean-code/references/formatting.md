@@ -6,7 +6,7 @@
 vendor/bin/pint --dirty
 ```
 
-Do not format a whole old project inside another change. If the project has its own `pint.json`, use that one.
+Do not format a whole project inside another change. If the project has its own `pint.json`, use that one.
 
 ## Applied by Pint
 

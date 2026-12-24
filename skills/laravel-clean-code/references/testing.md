@@ -50,6 +50,6 @@ If tests run on a database that already holds data, use `DatabaseTransactions`, 
 
 ## Comparing an API before and after
 
-1. Call each endpoint on the old code with a fixed user, and save the status and body.
-2. Repeat on the new code with the same data.
+1. Call each endpoint before the change, with a fixed user, and save the status and body.
+2. Repeat after the change with the same data.
 3. Sort the keys, and compare. Every remaining difference is either a bug or a change the user must approve.

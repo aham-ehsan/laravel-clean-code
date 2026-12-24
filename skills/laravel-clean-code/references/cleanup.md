@@ -92,11 +92,18 @@ This example also changes the JSON: `status` was a number and is now text. In a 
 
 - **Changing JSON by accident.** `1` becoming `"available"`, a missing key instead of `null`, `200` becoming `201`. A model that was just created answers `201`; use `$model->fresh()->toResource()` if the client expects `200`.
 - **Casting a column to an enum without looking at the data.** One unexpected value in the table throws a `ValueError` and breaks the page. Run `select distinct` first.
-- **Adding casts to a model that old code still reads as numbers.** Make a separate model for the new code.
 - **`collect($ids)->map(intval(...))`.** The key is passed as the base argument. Write `fn ($id) => (int)$id`.
 - **`exists` and `unique` rules ignore global scopes.** Add the organization condition yourself.
 - **An ungrouped `orWhere` next to a hand-written organization condition** returns other organizations' rows. Wrap it in a closure or use `whereAny`.
 - **A shared helper changed for one screen.** Find every caller first.
+
+## Sending it for review
+
+- One pull request per module or decision. A reviewer should be able to read it in one sitting.
+- Moves, behavior changes and deletions in separate commits.
+- When one pull request depends on another, say so in the first line, and merge in order.
+- Security fixes go alone and first, so they can be released without the rest.
+- Say what was tested, what was not, and what must run on the server.
 
 ## Final checklist
 
